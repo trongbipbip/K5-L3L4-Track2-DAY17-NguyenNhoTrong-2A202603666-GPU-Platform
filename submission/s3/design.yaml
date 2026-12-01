@@ -1,0 +1,67 @@
+# CP5 sizing for an asynchronous CIFAR-10 image classification demo.
+# Capacity and latency for the GPU tier are measured S1 batch-16 proxies;
+# benchmark batch-1 production traffic before deployment.
+app:
+  name: "Dịch vụ phân loại ảnh kiện hàng (prototype)"
+  one_line: "Nhân viên gửi ảnh kiện hàng; API trả job_id, worker phân loại ảnh và lưu kết quả để tra cứu."
+load:
+  peak_rps: 2500
+  peak_to_avg: 3
+  slo_p95_ms: 2000
+  assumption_why: >-
+    Giả định thiết kế để minh họa mở rộng từ một người thử nghiệm lên 100 người dùng:
+    trung bình khoảng 833 ảnh/giây và peak 2.500 ảnh/giây trong các đợt quét hàng.
+    Đây chưa phải số đo traffic production. Chọn SLO 2 giây vì CP4 đo queue-policy
+    p95 chờ 1 giây; phần còn lại dành cho upload, inference và lưu kết quả.
+tiers:
+  - name: api-upload
+    kind: Deployment
+    bound: cpu
+    load_share: 1.0
+    per_replica_rps: 500
+    target_util: 0.7
+    replicas_peak: 8
+    replicas_min: 3
+    latency_s: 0.02
+    in_flight: 50
+    cold_start_s: 0.5
+    scale_signal: cpu
+    gpu: {type: none, per_replica: 0, sharing: none}
+  - name: gpu-inference-worker
+    kind: Deployment
+    bound: gpu
+    load_share: 1.0
+    per_replica_rps: 1794.8260164538374
+    target_util: 0.7
+    replicas_peak: 2
+    replicas_min: 1
+    latency_s: 0.0041031222
+    in_flight: 10.2578055
+    cold_start_s: 0.22423448800009282
+    scale_signal: queue_depth
+    gpu: {type: "NVIDIA T4", per_replica: 1, sharing: dedicated}
+evidence:
+  from_s1:
+    X_gpu_img_s: 1794.8260164538374
+    T_cold_s: 0.22423448800009282
+  from_s2:
+    queue_policy_p95_wait_s: 1
+    cpu_policy_p95_wait_s: 173
+cost:
+  gpu_hour_usd: 0.35
+  gpu_hours_per_day_min: 24
+  gpu_hours_per_day_peak: 48
+  usd_per_1k_requests: 0.00011667
+failure_modes:
+  - what: "Inference queue tăng vì peak traffic vượt năng lực hai T4 hoặc model xử lý chậm."
+    detect: "Theo dõi queue depth, tuổi request lâu nhất, p95 wait và GPU utilization."
+    respond: "Scale worker theo queue đến max 2; nếu vẫn quá tải thì giới hạn admission, trả 429/Retry-After và giữ job đã nhận trong queue bền vững."
+  - what: "Model không nạp được hoặc thiếu VRAM sau khi rollout phiên bản mới."
+    detect: "Readiness chưa thành công, container restart tăng, GPU memory gần giới hạn."
+    respond: "Không route traffic tới pod chưa Ready; rollback model, giữ phiên bản ổn định và nạp model trước khi readiness thành công."
+  - what: "Ảnh mờ, sai định dạng hoặc độ tin cậy phân loại thấp gây nhãn kiện hàng sai."
+    detect: "Đếm lỗi decode, tỷ lệ confidence thấp và audit mẫu dự đoán theo từng lớp."
+    respond: "Đưa ảnh lỗi/độ tin cậy thấp vào hàng chờ kiểm tra thủ công; không tự động hóa bước phân loại đó."
+  - what: "Retry khi worker chết làm xử lý trùng hoặc mất job."
+    detect: "Đối soát số job nhận, hoàn tất, retry và dead-letter theo request_id."
+    respond: "Dùng request_id idempotent, ack sau khi lưu kết quả, retry có giới hạn rồi chuyển dead-letter để phát lại."

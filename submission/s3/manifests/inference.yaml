@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: parcel-classifier-inference
+  labels:
+    app: parcel-classifier-inference
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: parcel-classifier-inference
+  template:
+    metadata:
+      labels:
+        app: parcel-classifier-inference
+    spec:
+      containers:
+        - name: inference
+          image: ghcr.io/your-org/parcel-classifier-inference:replace-me
+          args: ["serve", "--model", "/models/cifar10-cnn.pt", "--port", "8000"]
+          ports:
+            - name: http
+              containerPort: 8000
+          env:
+            - name: QUEUE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: parcel-queue
+                  key: url
+          resources:
+            requests:
+              cpu: "1"
+              memory: 4Gi
+              nvidia.com/gpu: 1
+            limits:
+              cpu: "4"
+              memory: 8Gi
+              nvidia.com/gpu: 1
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            failureThreshold: 12
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: parcel-classifier-inference
+spec:
+  selector:
+    app: parcel-classifier-inference
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http
