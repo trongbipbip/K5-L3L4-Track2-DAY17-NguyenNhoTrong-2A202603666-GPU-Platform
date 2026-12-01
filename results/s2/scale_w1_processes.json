@@ -1,0 +1,30 @@
+{
+  "w": "w1",
+  "mode": "processes",
+  "seconds": {
+    "1": 1.7395089000019652,
+    "2": 0.9653459999972256,
+    "4": 0.6139875000008033,
+    "8": 0.5268939999987197
+  },
+  "time": 1796144587.8738918,
+  "fingerprint": {
+    "python": "3.12.10",
+    "os": "Windows 11",
+    "machine": "AMD64",
+    "cpu_count": 24,
+    "node_hash": "fa69af3ba07e",
+    "time": 1796144588.0092025,
+    "nvidia_smi": {
+      "name": "NVIDIA RTX A1000 Laptop GPU",
+      "driver": "581.95",
+      "memory": "4096 MiB",
+      "uuid_hash": "774daf89ac29"
+    },
+    "torch": "2.12.0+cpu",
+    "torch_cuda": null,
+    "torch_hip": null,
+    "cuda_available": false,
+    "mps_available": false
+  }
+}
