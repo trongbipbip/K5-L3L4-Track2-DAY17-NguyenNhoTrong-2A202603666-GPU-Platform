@@ -1,0 +1,8 @@
+# Section 2 · write this BEFORE `python run.py s2 matrix`. The run records when this file was saved.
+# check local suggests a worker count. Choose n_workers below before you predict.
+# matrix uses this count; an explicit --n must match it. Do not edit after measuring.
+# A number and one sentence of why. Wrong predictions cost nothing; missing reasoning does.
+n_workers: 8
+w1_route_cost:   {threads: 0.9, processes: 4.5, async: 1.0, why: "Code Python thuần giữ GIL nên threads và async không thể chạy song song (threads còn chậm hơn nhẹ do tranh chấp GIL), trong khi processes tận dụng được nhiều lõi CPU nhưng bị trừ hao chi phí khởi tạo và truyền dữ liệu."}
+w2_checksum:     {threads: 5.5, processes: 4.0, async: 1.0, why: "Thư viện C tính SHA-256 tự động nhả GIL giúp threads chạy song song hiệu quả trên các nhân mà không tốn chi phí tạo tiến trình như processes, còn hàm đồng bộ này làm nghẽn hoàn toàn event loop của async."}
+w3_remote_call:  {threads: 7.0, processes: 5.5, async: 7.5, why: "Tác vụ chờ mạng I/O cho phép threads và async chồng lấp thời gian chờ để tăng tốc gần tuyến tính (async nhẹ hơn nên nhỉnh hơn chút), trong khi processes cũng chồng lấp được nhưng giảm hiệu suất vì chi phí khởi tạo."}
