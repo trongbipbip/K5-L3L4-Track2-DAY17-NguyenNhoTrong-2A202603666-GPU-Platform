@@ -1,0 +1,39 @@
+{
+  "n": 8,
+  "seconds": {
+    "w1/sequential": 1.4990489999981946,
+    "w1/threads": 1.4663061999999627,
+    "w1/processes": 0.5731738000031328,
+    "w1/async": 1.4064159999979893,
+    "w2/sequential": 1.2019915000018955,
+    "w2/threads": 0.2055276999999478,
+    "w2/processes": 0.5552161999985401,
+    "w2/async": 1.3168721999973059,
+    "w3/sequential": 7.146088800000143,
+    "w3/threads": 0.7996080000011716,
+    "w3/processes": 1.0344036000024062,
+    "w3/async": 0.9312117000008584
+  },
+  "time": 1796144469.72838,
+  "fingerprint": {
+    "python": "3.12.10",
+    "os": "Windows 11",
+    "machine": "AMD64",
+    "cpu_count": 24,
+    "node_hash": "fa69af3ba07e",
+    "time": 1796144469.8461883,
+    "nvidia_smi": {
+      "name": "NVIDIA RTX A1000 Laptop GPU",
+      "driver": "581.95",
+      "memory": "4096 MiB",
+      "uuid_hash": "774daf89ac29"
+    },
+    "torch": "2.12.0+cpu",
+    "torch_cuda": null,
+    "torch_hip": null,
+    "cuda_available": false,
+    "mps_available": false
+  },
+  "predictions_sha": "cd2e3535d9c7d4ae",
+  "predictions_mtime": 1796143865.3094978
+}
