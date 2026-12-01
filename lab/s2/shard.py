@@ -7,11 +7,16 @@ There are two separate problems in the code below.
 """
 from __future__ import annotations
 
+import hashlib
+
 
 def shard_key(parcel_id: str) -> str:
-    # parcel ids look like "HCM-0042-0000137": depot - route - sequence
-    return parcel_id.split("-")[0]
+    # Keep the full parcel id so the skewed depot distribution does not overload a shard.
+    return parcel_id
 
 
 def shard_of(key: str, n: int) -> int:
-    return hash(key) % n
+    if n < 1:
+        raise ValueError("n must be a positive integer")
+    digest = hashlib.blake2b(key.encode("utf-8"), digest_size=8).digest()
+    return int.from_bytes(digest, byteorder="big") % n

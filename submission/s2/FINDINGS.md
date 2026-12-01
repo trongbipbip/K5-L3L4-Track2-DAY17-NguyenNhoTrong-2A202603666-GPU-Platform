@@ -35,4 +35,13 @@ Fit công thức `S(n) = 1 / (s + (1-s)/n)` vào số đo tại n=2, 4 và 8 b�
 
 ## So sánh autoscaling CP4
 
-Chờ số đo autoscaling theo CPU và theo queue ở CP4.
+Hai policy được replay trên cùng trace `seed=1315`, với cold start đo từ CP1 là `0.224 s`.
+
+| Policy | p95 thời gian chờ | Tỷ lệ vượt SLO 2 s | Worker-giây | Giây trễ quá SLO | Chi phí tổng | Số lần đổi quy mô |
+|---|---:|---:|---:|---:|---:|---:|
+| CPU (baseline) | 173 s | 94% | 259 | 175.061 | 35.271,2 | 0 |
+| Queue (đề xuất) | 1 s | 0% | 560 | 0 | 560,0 | 7 |
+
+Trong trace này, CPU trung bình của worker bị giới hạn ở khoảng 15% khi worker bận. CPU policy vì thế giữ nguyên một worker dù hàng đợi tăng, dẫn đến p95 chờ 173 giây và 94% tác vụ vượt SLO. Queue policy ước lượng tốc độ đến từ tốc độ phục vụ kết hợp mức tăng hàng đợi, tính thêm backlog cần giải quyết và số worker đang cold start; policy tăng worker khi cần rồi giảm quy mô có độ trễ. Kết quả là queue policy dùng nhiều worker-giây hơn (560 so với 259), nhưng loại bỏ hàng đợi trễ trong trace, giảm chi phí tổng từ 35.271,2 xuống 560,0 theo công thức của lab.
+
+Để kiểm tra khả năng tổng quát, self-check replay policy queue trên sáu cặp seed/cold start công khai. Chi phí queue lần lượt bằng `0,95×`, `0,95×`, `0,80×`, `0,90×`, `0,89×` và `0,90×` chi phí tham chiếu; cả sáu đều dưới ngưỡng `1,25×`, đồng thời thấp hơn CPU baseline. Kết quả này đạt `8/8` điểm tự kiểm tra cho queue policy. Đây là kết quả mô phỏng; chưa phải phép đo live bằng process trên máy thật.
